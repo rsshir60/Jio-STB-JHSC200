@@ -37,19 +37,27 @@ setprop dalvik.vm.checkjni false
 # 5. Network buffer optimization
 setprop net.tcp.buffersize.wifi "524288,1048576,2097152,262144,524288,1048576"
 
-# 6. Audio/Video Settings
+# 6. Audio/Video & IME Settings
 settings put global encoded_surround_output 2
 settings put global encoded_surround_output_enabled_formats "1,2,5,6,7,8,10,14"
 settings put global hdmi_control_auto_device_off_enabled 1
 settings put global match_content_frame_rate 2
 
+# Force LeanKeyboard default IME
+settings put secure default_input_method org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService
+settings put secure enabled_input_methods org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService
+ime enable org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService 2>/dev/null
+ime set org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService 2>/dev/null
+
 # 7. Service Keep-Alives & Accessibility
 am startservice -n com.android.app.jio.voiceassist/.jiohome.JioHomeMobileRemoteService 2>/dev/null
 am startservice -n com.android.app.jio.voiceassist/.voice.VoiceService.VoiceServiceWrapper 2>/dev/null
 
-SVCS="com.iwedia.ledmanager/com.iwedia.ledmanager.KeyEventMonitorService:com.spocky.projengmenu/com.spocky.projengmenu.services.ProjectivyAccessibilityService:io.github.virresh.matvt/.services.MouseEventService"
+SVCS="com.iwedia.ledmanager/com.iwedia.ledmanager.KeyEventMonitorService:com.jiostb.doraemonlauncher/com.jiostb.doraemonlauncher.VoiceKeyService:io.github.virresh.matvt/.services.MouseEventService"
 settings put secure enabled_accessibility_services "$SVCS"
 settings put secure accessibility_enabled 1
+cmd package set-home-activity com.jiostb.doraemonlauncher/.MainActivity 2>/dev/null
+settings put secure screensaver_components "com.jiostb.doraemonlauncher/.DoraemonDreamService"
 
 # 8. Clean up idle carrier RAM hogs
 am force-stop com.jio.media.jiotvplus 2>/dev/null

@@ -79,6 +79,13 @@ c:\Users\SUPRIYA\Desktop\jiostb\
 ├── rollback_debloat.ps1        # Instant factory rollback script
 ├── run.bat                     # Interactive operator TUI console
 ├── start_hotspot.ps1           # Windows WinRT softAP/hotspot initiator
+├── launcher-src/               # Complete source code for native Doraemon TV Launcher
+│   ├── AndroidManifest.xml
+│   ├── res/                    # Leanback banners, icons, styles, drawables
+│   └── src/com/jiostb/doraemonlauncher/ # AmbientParticlesView, DoraemonDreamService, MainActivity, VoiceKeyService
+├── assets/                     # 1080p Doraemon wallpapers & multimedia assets
+├── JioSTB_1Percent_Operator_Playbook.pdf # Comprehensive offline PDF field manual
+├── bootanimation.zip           # Custom 1080p STB boot animation
 ├── PROJECT.md                  # Project architectural blueprint & milestone tracker
 ├── PLAYBOOK.md                 # Standalone field operator handbook
 ├── TEST_INFRA.md               # Opaque-box E2E test specification
@@ -86,6 +93,8 @@ c:\Users\SUPRIYA\Desktop\jiostb\
 ├── projectivy_homescreen.png   # 1080p verified launcher capture artifact
 ├── scripts/
 │   ├── configure_projectivy.ps1# Projectivy v4.73 setup & Accessibility binding
+│   ├── build_doraemon_launcher.ps1 # Compiles, aligns & signs Doraemon Launcher APK
+│   ├── deploy_doraemon_ui.ps1  # Deploys Doraemon Launcher, wallpapers & DreamService
 │   ├── run_e2e_tests.ps1       # Comprehensive 4-tier automated test harness
 │   ├── freeze_worst_apps.ps1   # Aggressive RAM & drain package freezer
 │   ├── boot_tuning.ps1         # Volatile hardware decoder & SurfaceFlinger properties
@@ -296,6 +305,21 @@ powershell -ExecutionPolicy Bypass -File .\scripts\configure_projectivy.ps1 -Dev
 3. **Accessibility Interception:** Binds `com.spocky.projengmenu.services.ProjectivyAccessibilityService` into `secure enabled_accessibility_services`. This captures hardware Home key event `KEYCODE_HOME` (3) before JioOS can route it back to stock.
 4. **Competitor Disablement:** Freezes stock launcher `com.iwedia.ui.rjio.launcher.reliance` and intermediate `com.klevico.monet` to eliminate intent thrashing.
 5. **Low-RAM Profiling:** Configures UI rendering to keep blur radius $\le 15$ with video previews disabled, guaranteeing PSS stays below 250 MB within the 2GB memory budget.
+
+#### Alternative Custom UI: Doraemon Anime Launcher (`com.jiostb.doraemonlauncher`)
+This repository contains complete native Android source code (`launcher-src/`) for a lightweight custom anime TV launcher featuring 1080p anime wallpapers, ambient particles, DreamService screensaver, and voice key interception:
+- **Compile APK from source:**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\build_doraemon_launcher.ps1
+  ```
+- **Deploy to STB with 1080p Wallpapers:**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\deploy_doraemon_ui.ps1 -Device "192.168.137.28:5555"
+  ```
+- **Rollback to Projectivy Launcher:**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\scripts\deploy_doraemon_ui.ps1 -Rollback -Device "192.168.137.28:5555"
+  ```
 
 ---
 

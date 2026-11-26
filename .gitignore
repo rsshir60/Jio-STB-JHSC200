@@ -1,12 +1,21 @@
 # Compiled APK binaries & archives
 *.apk
 *.aab
+*.idsig
 top_apps/*.apk
 top_apps/*.zip
 !top_apps/.gitkeep
 !sideload-jiostb/monet-launcher.apk
 !sideload-jiostb/shevery-release.apk
 !sideload-jiostb/rootshell2.jar
+
+# Build directories & intermediate outputs
+build_doraemon/
+bootanim_frames/
+bin/
+gen/
+*.class
+*.dex
 
 # Agent internal scratch directories
 .agents/

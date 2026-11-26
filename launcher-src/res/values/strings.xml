@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_service_desc">Routes the TV remote Mic key to Jio Voice Assist across launchers and apps.</string>
+</resources>
