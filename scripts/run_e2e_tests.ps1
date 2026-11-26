@@ -10,13 +10,13 @@
       - Tier 4: Real-World TV Usage Scenarios (cold wakeup, full D-pad cycle, media consumption flow, screenshot validation, zero ANRs/crashes)
 
 .PARAMETER Device
-    ADB target identifier (default: "192.168.137.28:5555").
+    ADB target identifier (auto-detected if omitted, fallback "192.168.137.28:5555").
 
 .PARAMETER Tier
     Filter tests by tier: "All", "Tier1", "Tier2", "Tier3", "Tier4" (default: "All").
 
 .PARAMETER OutputDir
-    Directory for output artifacts and reports (default: current working directory).
+    Directory for output artifacts and reports (default: repository root).
 
 .PARAMETER ScreenshotFile
     Name of the captured homescreen screenshot (default: "projectivy_homescreen.png").
@@ -26,16 +26,32 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$Device = "192.168.137.28:5555",
+    [string]$Device = "",
     [ValidateSet("All", "Tier1", "Tier2", "Tier3", "Tier4")]
     [string]$Tier = "All",
-    [string]$OutputDir = "c:\Users\SUPRIYA\Desktop\jiostb",
+    [string]$OutputDir = "",
     [string]$ScreenshotFile = "projectivy_homescreen.png",
     [string]$ReportFile = "",
     [switch]$VerboseOutput
 )
 
 $ErrorActionPreference = "Continue"
+
+if (-not $OutputDir) {
+    $OutputDir = Split-Path -Parent $PSScriptRoot
+}
+if (-not $Device) {
+    if ($env:STB_TARGET) {
+        $Device = $env:STB_TARGET
+    } else {
+        $devices = adb devices | Where-Object { $_ -match "\s+device$" } | ForEach-Object { ($_ -split "\s+")[0] }
+        if ($devices.Count -ge 1) {
+            $Device = $devices[0]
+        } else {
+            $Device = "192.168.137.28:5555"
+        }
+    }
+}
 
 Write-Host "================================================================================" -ForegroundColor Cyan
 Write-Host " Jio STB Projectivy Launcher E2E Test Suite - 4-Tier Test Runner" -ForegroundColor Yellow

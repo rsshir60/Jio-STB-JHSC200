@@ -1,6 +1,6 @@
 ﻿#!/system/bin/sh
 # Auto-accept BT pairing for Aavante Bar 610
-TARGET="21:39:77:62:C0:FC"
+TARGET="${1:-21:39:77:62:C0:FC}"
 echo "[*] Monitoring for BT pairing request from $TARGET..."
 for i in $(seq 1 30); do
     # Check if pairing dialog is showing

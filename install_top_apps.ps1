@@ -4,6 +4,22 @@ param(
 )
 
 $ErrorActionPreference = "Continue"
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+function Test-ValidApkArchive {
+    param([string]$Path)
+    if (!(Test-Path $Path)) { return $false }
+    $len = (Get-Item $Path).Length
+    if ($len -lt 100000) { return $false }
+    try {
+        $zip = [System.IO.Compression.ZipFile]::OpenRead($Path)
+        $hasManifest = ($null -ne $zip.GetEntry("AndroidManifest.xml"))
+        $zip.Dispose()
+        return $hasManifest
+    } catch {
+        return $false
+    }
+}
 
 if (-not $Target) {
     if ($env:STB_TARGET) {
@@ -54,7 +70,7 @@ $apps = @(
         Name = "SmartTube Stable"
         File = "$appsDir\SmartTube_stable_armeabi-v7a.apk"
         Url  = "https://github.com/yuliskov/SmartTube/releases/download/32.68s/SmartTube_stable_32.68_armeabi-v7a.apk"
-        Pkg  = "com.teamsmart.videomanager.tv"
+        Pkg  = "org.smarttube.stable"
     },
     @{
         Name = "TV Bro Web Browser"
@@ -84,13 +100,13 @@ $apps = @(
         Name = "MATVT Virtual Mouse"
         File = "$appsDir\matvt-release.apk"
         Url  = "https://github.com/virresh/matvt/releases/download/v1.0.6/matvt-app-release-v1.0.6.apk"
-        Pkg  = "com.virresh.matvt"
+        Pkg  = "io.github.virresh.matvt"
     },
     @{
         Name = "TVFileBox"
         File = "$appsDir\TVFileBox-armeabi-v7a.apk"
         Url  = "https://github.com/w1lli4m666-droid/TVFileBox/releases/download/v1.2.5/TVFileBox-v1.2.5-armeabi-v7a.apk"
-        Pkg  = "com.willi4m.tvfilebox"
+        Pkg  = "com.example.tvfilebox"
     }
 )
 
@@ -104,25 +120,29 @@ foreach ($app in $apps) {
     Write-Host "[>] Processing: $($app.Name)" -ForegroundColor Cyan
     
     $needDownload = $true
-    if (Test-Path $app.File) {
+    if (Test-ValidApkArchive $app.File) {
         $size = (Get-Item $app.File).Length
-        if ($size -gt 100000) {
-            $mb = [math]::Round($size / 1MB, 2)
-            Write-Host "  [*] Using existing cached binary: $mb MB" -ForegroundColor Gray
-            $needDownload = $false
-        }
+        $mb = [math]::Round($size / 1MB, 2)
+        Write-Host "  [*] Using verified cached binary: $mb MB" -ForegroundColor Gray
+        $needDownload = $false
+    } elseif (Test-Path $app.File) {
+        Write-Host "  [!] Cached file corrupt/truncated, purging before re-download..." -ForegroundColor Yellow
+        Remove-Item $app.File -Force -ErrorAction SilentlyContinue
     }
     
     if ($needDownload) {
+        $partFile = "$($app.File).part"
         Write-Host "  [*] Downloading from: $($app.Url)" -ForegroundColor Gray
-        curl.exe -L -s -S --connect-timeout 20 --max-time 300 -o $app.File $app.Url
-        if (!(Test-Path $app.File) -or (Get-Item $app.File).Length -lt 100000) {
-            Write-Host "  [!] Download failed or file too small for $($app.Name)" -ForegroundColor Red
+        curl.exe -L -s -S --connect-timeout 20 --max-time 300 -o $partFile $app.Url
+        if (!(Test-ValidApkArchive $partFile)) {
+            Write-Host "  [!] Download failed or invalid APK ZIP for $($app.Name)" -ForegroundColor Red
+            Remove-Item $partFile -Force -ErrorAction SilentlyContinue
             continue
         }
+        Move-Item -Force $partFile $app.File
         $dlSize = (Get-Item $app.File).Length
         $dlMb = [math]::Round($dlSize / 1MB, 2)
-        Write-Host "  [+] Downloaded successfully: $dlMb MB" -ForegroundColor Green
+        Write-Host "  [+] Downloaded and verified APK: $dlMb MB" -ForegroundColor Green
     }
 
     Write-Host "  [*] Installing via ADB to STB..." -ForegroundColor Yellow
@@ -143,10 +163,10 @@ Write-Host ""
 Write-Host "[*] Step 2: Configuring Permissions and Optimizations..." -ForegroundColor Yellow
 
 Write-Host "  [*] Granting SYSTEM_ALERT_WINDOW to MATVT..." -ForegroundColor Cyan
-adb -s $Target shell "appops set com.virresh.matvt SYSTEM_ALERT_WINDOW allow" 2>&1 | Out-Null
+adb -s $Target shell "appops set io.github.virresh.matvt SYSTEM_ALERT_WINDOW allow" 2>&1 | Out-Null
 
 Write-Host "  [*] Pre-compiling SmartTube to native ARM speed profile..." -ForegroundColor Cyan
-adb -s $Target shell "cmd package compile -m speed -f com.teamsmart.videomanager.tv" 2>&1 | Out-Null
+adb -s $Target shell "cmd package compile -m speed -f org.smarttube.stable" 2>&1 | Out-Null
 
 Write-Host "  [*] Pre-compiling VLC to native ARM speed profile..." -ForegroundColor Cyan
 adb -s $Target shell "cmd package compile -m speed -f org.videolan.vlc" 2>&1 | Out-Null

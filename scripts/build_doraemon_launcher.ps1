@@ -7,9 +7,26 @@ param()
 
 $ErrorActionPreference = "Stop"
 
-$SdkRoot = Join-Path $env:LOCALAPPDATA "Android\Sdk"
-$BuildTools = Join-Path $SdkRoot "build-tools\36.0.0"
-$AndroidJar = Join-Path $SdkRoot "platforms\android-35\android.jar"
+$SdkRoot = @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, (Join-Path $env:LOCALAPPDATA "Android\Sdk")) |
+    Where-Object { $_ -and (Test-Path $_) } |
+    Select-Object -First 1
+if (-not $SdkRoot) { throw "Android SDK not found. Set ANDROID_HOME / ANDROID_SDK_ROOT or install Android SDK in LocalAppData\Android\Sdk." }
+
+$BuildTools = Get-ChildItem (Join-Path $SdkRoot "build-tools") -Directory -ErrorAction SilentlyContinue |
+    Where-Object { (Test-Path (Join-Path $_.FullName "aapt2.exe")) } |
+    Sort-Object { if ($_.Name -match "^(\d+(?:\.\d+)*)") { [version]$matches[1] } else { [version]"0.0" } } -Descending |
+    Select-Object -First 1 -ExpandProperty FullName
+$AndroidJarDir = Get-ChildItem (Join-Path $SdkRoot "platforms") -Directory -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -match "^android-(\d+)" -and (Test-Path (Join-Path $_.FullName "android.jar")) } |
+    Sort-Object { [int]([regex]::Match($_.Name, "^android-(\d+)").Groups[1].Value) } -Descending |
+    Select-Object -First 1 -ExpandProperty FullName
+if (-not $BuildTools) { throw "Android SDK build-tools with aapt2.exe missing under $SdkRoot\build-tools" }
+if (-not $AndroidJarDir) { throw "Android platform android.jar missing under $SdkRoot\platforms" }
+$AndroidJar = Join-Path $AndroidJarDir "android.jar"
+
+if (-not (Get-Command javac -ErrorAction SilentlyContinue)) { throw "JDK javac not found in PATH." }
+if (-not (Get-Command jar -ErrorAction SilentlyContinue)) { throw "JDK jar tool not found in PATH." }
+if (-not (Get-Command keytool -ErrorAction SilentlyContinue)) { throw "JDK keytool not found in PATH." }
 
 $Aapt2 = Join-Path $BuildTools "aapt2.exe"
 $D8 = Join-Path $BuildTools "d8.bat"

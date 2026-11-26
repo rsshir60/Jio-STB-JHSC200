@@ -12,10 +12,10 @@ This repository provides the definitive **Top 1% Engineering Playbook** to achie
 1. **Cryptographic TR-069 MITM Exploit:** Forge eMudhra intermediate CA certificates and intercept CWMP management check-ins via local GenieACS.
 2. **Persistent Network ADB Weaponization:** Inject privileged configuration tokens granting unrestricted TCP/IP ADB on port `5555` through year 2037.
 3. **Surgical Multi-Tier Debloating:** Neutralize 30+ telemetry engines, background loggers, ad-injectors, and carrier bloatware without breaking DRM/Widevine L1 or system stability.
-4. **Projectivy Launcher Modernization:** Deploy Projectivy Launcher v4.73, hijack hardware remote Home key events via `AccessibilityService` injection, configure 16:9 Leanback cards, and tune blur/render parameters for 2GB RAM.
-5. **Top 1% Android TV Power Suite:** Automated delivery of SmartTube (4K HDR), TV Bro, VLC, Kodi 21 Omega, Stremio TV, MATVT Virtual Mouse, and TVFileBox.
-6. **Kernel & ART Ahead-of-Time Optimization:** Force-compile core packages to native ARM machine code (`cmd package compile -m speed -f`) and configure ActivityManager caching.
-7. **Comprehensive 4-Tier Automated E2E Validation:** 31-test opaque-box automated test harness covering feature parity, stress/corner cases, cross-app switching, and real-world TV scenarios.
+4. **Dual Launcher Modernization Engine:** Deploy Projectivy Launcher v4.73 OR compile & deploy the zero-paywall native **Doraemon TV Launcher** (`launcher-src/`, `VoiceKeyService`, `DoraemonDreamService`) with hardware remote key interception, 1080p wallpapers, and custom `bootanimation.zip`.
+5. **Top 1% Android TV Power Suite:** Automated delivery of SmartTube (`org.smarttube.stable`), TV Bro, VLC, Kodi 21 Omega, Stremio TV, MATVT Virtual Mouse, and TVFileBox.
+6. **Kernel & ART Ahead-of-Time Optimization:** Force-compile core packages to native ARM machine code (`cmd package compile -m speed -f`), apply hardware decoder overrides, and configure ActivityManager caching.
+7. **Comprehensive 4-Tier Automated E2E Validation & Offline Manuals:** 31-test opaque-box automated test harness, interactive web dashboard (`docs/index.html`), and offline operator manual (`JioSTB_1Percent_Operator_Playbook.pdf`).
 
 ---
 
@@ -73,19 +73,24 @@ Because local UI installation is locked down, the primary vector of entry is the
 ## 📂 Repository Topology
 
 ```
-c:\Users\SUPRIYA\Desktop\jiostb\
+Jio-STB-JHSC200/
 ├── debloat_stb.ps1             # Surgical 4-tier package freezer & ART optimizer
 ├── install_top_apps.ps1        # Downloader & installer for Top 1% Android TV apps
 ├── rollback_debloat.ps1        # Instant factory rollback script
-├── run.bat                     # Interactive operator TUI console
+├── run.bat                     # Interactive operator TUI console (22 options)
 ├── start_hotspot.ps1           # Windows WinRT softAP/hotspot initiator
 ├── launcher-src/               # Complete source code for native Doraemon TV Launcher
 │   ├── AndroidManifest.xml
-│   ├── res/                    # Leanback banners, icons, styles, drawables
+│   ├── doraemon_release.jks    # Signing keystore for consistent in-place APK upgrades
+│   ├── res/                    # Leanback banners, icons, wallpapers, styles, XML
 │   └── src/com/jiostb/doraemonlauncher/ # AmbientParticlesView, DoraemonDreamService, MainActivity, VoiceKeyService
-├── assets/                     # 1080p Doraemon wallpapers & multimedia assets
+├── assets/
+│   └── wallpapers/             # 1080p Doraemon wallpaper pack (midnight, sakura, blueprint)
+├── wallpaper.jpg               # Default high-res hero backdrop
+├── bootanimation.zip           # Custom 1080p 30fps STORE-compressed boot animation
 ├── JioSTB_1Percent_Operator_Playbook.pdf # Comprehensive offline PDF field manual
-├── bootanimation.zip           # Custom 1080p STB boot animation
+├── docs/
+│   └── index.html              # Interactive Modern Web Guidance operator dashboard
 ├── PROJECT.md                  # Project architectural blueprint & milestone tracker
 ├── PLAYBOOK.md                 # Standalone field operator handbook
 ├── TEST_INFRA.md               # Opaque-box E2E test specification
@@ -95,13 +100,14 @@ c:\Users\SUPRIYA\Desktop\jiostb\
 │   ├── configure_projectivy.ps1# Projectivy v4.73 setup & Accessibility binding
 │   ├── build_doraemon_launcher.ps1 # Compiles, aligns & signs Doraemon Launcher APK
 │   ├── deploy_doraemon_ui.ps1  # Deploys Doraemon Launcher, wallpapers & DreamService
+│   ├── PairHelper.java         # Java reflection Bluetooth bond helper source
 │   ├── run_e2e_tests.ps1       # Comprehensive 4-tier automated test harness
 │   ├── freeze_worst_apps.ps1   # Aggressive RAM & drain package freezer
 │   ├── boot_tuning.ps1         # Volatile hardware decoder & SurfaceFlinger properties
 │   ├── on_device_boot_init.sh  # Autonomous on-device boot persistence initialization
 │   ├── sync_tvfilebox.sh       # TVFileBox scoped storage auto-sync daemon
 │   ├── bt_fix_aavante.sh       # Bluetooth A2DP audio & soundbar connection fix
-│   ├── bt_shizuku_bond.sh      # Privileged Bluetooth reflection bonding via app_process
+│   ├── bt_shizuku_bond.sh      # Privileged Bluetooth reflection bonding trigger
 │   ├── bt_autoaccept.sh        # Automated Bluetooth pairing dialog accepter
 │   ├── check_hotspot.ps1       # Windows WinRT hotspot client inspection tool
 │   └── static_ip.sh            # Target device static IP configuration script
@@ -307,42 +313,43 @@ powershell -ExecutionPolicy Bypass -File .\scripts\configure_projectivy.ps1 -Dev
 5. **Low-RAM Profiling:** Configures UI rendering to keep blur radius $\le 15$ with video previews disabled, guaranteeing PSS stays below 250 MB within the 2GB memory budget.
 
 #### Alternative Custom UI: Doraemon Anime Launcher (`com.jiostb.doraemonlauncher`)
-This repository contains complete native Android source code (`launcher-src/`) for a lightweight custom anime TV launcher featuring 1080p anime wallpapers, ambient particles, DreamService screensaver, and voice key interception:
-- **Compile APK from source:**
+This repository contains complete native Android source code (`launcher-src/`) for a zero-paywall custom anime TV launcher featuring 1080p wallpapers (`assets/wallpapers/`), GPU-rendered ambient starlight motes (`AmbientParticlesView`), OLED-safe screensaver (`DoraemonDreamService`), and hardware remote Mic interception (`VoiceKeyService`):
+- **Prerequisites to Build from Source:** JDK 11+ (`javac`, `jar`, `keytool`) and Android SDK Platform + Build-Tools (`aapt2`, `d8`, `zipalign`, `apksigner`).
+- **Compile APK from source (auto-discovers SDK via `ANDROID_HOME` / `LocalAppData\Android\Sdk`):**
   ```powershell
   powershell -ExecutionPolicy Bypass -File .\scripts\build_doraemon_launcher.ps1
   ```
-- **Deploy to STB with 1080p Wallpapers:**
+- **Deploy to STB with 1080p Wallpapers (auto-detects active ADB device or falls back to `-Device`):**
   ```powershell
-  powershell -ExecutionPolicy Bypass -File .\scripts\deploy_doraemon_ui.ps1 -Device "192.168.137.28:5555"
+  powershell -ExecutionPolicy Bypass -File .\scripts\deploy_doraemon_ui.ps1
   ```
 - **Rollback to Projectivy Launcher:**
   ```powershell
-  powershell -ExecutionPolicy Bypass -File .\scripts\deploy_doraemon_ui.ps1 -Rollback -Device "192.168.137.28:5555"
+  powershell -ExecutionPolicy Bypass -File .\scripts\deploy_doraemon_ui.ps1 -Rollback
   ```
 
 ---
 
 ### Phase 6: Top 1% Android TV Power Suite Deployment
 
-Download, verify, and sideload the curated media and tool packages:
+Download, ZIP-verify, and sideload the curated media and tool packages:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install_top_apps.ps1 -Target "192.168.137.28:5555"
 ```
 
 | Application | Package Identifier | Architecture | Key Capability |
 | :--- | :--- | :--- | :--- |
-| **SmartTube Stable** | `com.teamsmart.videomanager.tv` | `armeabi-v7a` | Ad-free YouTube, 4K 60fps HDR, SponsorBlock, background playback |
+| **SmartTube Stable** | `org.smarttube.stable` | `armeabi-v7a` | Ad-free YouTube, 4K 60fps HDR, SponsorBlock, background playback |
 | **TV Bro** | `com.phlox.tvwebbrowser` | `armeabi-v7a` | D-pad optimized browser with built-in adblock and download manager |
 | **VLC for Android** | `org.videolan.vlc` | `armeabi-v7a` | Universal hardware decoder for LAN/SMB/DLNA and local media |
 | **Kodi 21 Omega** | `org.xbmc.kodi` | `armeabi-v7a` | Home theater media center with addon support |
 | **Stremio TV** | `com.stremio.one` | `armeabi-v7a` | Modular streaming platform for on-demand media |
-| **MATVT Virtual Mouse**| `com.virresh.matvt` | Universal | On-screen mouse pointer for sideloaded touch-only Android apps |
-| **TVFileBox** | `com.willi4m.tvfilebox` | `armeabi-v7a` | Leanback file manager with integrated LAN/FTP/Cloud server |
+| **MATVT Virtual Mouse**| `io.github.virresh.matvt` | Universal | On-screen mouse pointer for sideloaded touch-only Android apps |
+| **TVFileBox** | `com.example.tvfilebox` | `armeabi-v7a` | Leanback file manager with integrated LAN/FTP/Cloud server |
 
 **Post-Install Privileges & Compilation:**
-* `appops set com.virresh.matvt SYSTEM_ALERT_WINDOW allow`: Grants MATVT permission to draw the mouse cursor overlay over all active windows.
-* Force-compiles SmartTube and VLC to native code using the ART speed compiler.
+* `appops set io.github.virresh.matvt SYSTEM_ALERT_WINDOW allow`: Grants MATVT permission to draw the mouse cursor overlay over all active windows.
+* Force-compiles SmartTube (`org.smarttube.stable`) and VLC (`org.videolan.vlc`) to native code using the ART speed compiler.
 
 ---
 
@@ -351,8 +358,9 @@ powershell -ExecutionPolicy Bypass -File .\install_top_apps.ps1 -Target "192.168
 Jio STB hardware is powered by Cortex-A53 cores. Just-In-Time (JIT) runtime compilation introduces visible micro-stutters during app launches. We force the Android Runtime (ART) compiler to compile core applications directly into native machine code Ahead-Of-Time:
 
 ```cmd
+adb -s 192.168.137.28:5555 shell cmd package compile -m speed -f com.jiostb.doraemonlauncher
 adb -s 192.168.137.28:5555 shell cmd package compile -m speed -f com.spocky.projengmenu
-adb -s 192.168.137.28:5555 shell cmd package compile -m speed -f com.teamsmart.videomanager.tv
+adb -s 192.168.137.28:5555 shell cmd package compile -m speed -f org.smarttube.stable
 adb -s 192.168.137.28:5555 shell cmd package compile -m speed -f org.videolan.vlc
 adb -s 192.168.137.28:5555 shell cmd package compile -m speed -f in.startv.hotstar
 adb -s 192.168.137.28:5555 shell cmd package compile -m speed -f com.amazon.amazonvideo.livingroom
@@ -410,17 +418,31 @@ powershell -ExecutionPolicy Bypass -File .\scripts\freeze_worst_apps.ps1 -Target
 
 #### 4. Volatile Hardware Decoders & SurfaceFlinger Properties (`scripts/boot_tuning.ps1`)
 On Amlogic user builds, hardware decoder and SurfaceFlinger properties reset across reboots because SELinux restricts persistent property creation for untrusted apps.
-Execute on reconnect:
+Execute on reconnect (auto-detects active ADB device):
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\boot_tuning.ps1 -STB "192.168.137.28:5555"
+powershell -ExecutionPolicy Bypass -File .\scripts\boot_tuning.ps1
 ```
-*Enforces hardware decode for MPEG2/AVC/HEVC/VP9, SurfaceFlinger 2000ms idle timer, OpenGL HWUI rendering, Dalvik 4-thread compilation, and auto-starts background voice service.*
+*Enforces hardware decode for MPEG2/AVC/HEVC/VP9, SurfaceFlinger 2000ms idle timer, OpenGL HWUI rendering, Dalvik 4-thread compilation, starts Shizuku if present, preserves active launcher accessibility bindings, and starts background voice services.*
+
+#### 5. Autonomous On-Device Boot Persistence (`scripts/on_device_boot_init.sh`)
+Deploys an autonomous shell script directly to `/data/local/tmp/on_device_boot_init.sh` applying hardware decoder `setprop` overrides, surround sound/CEC/AFR globals, LeanKeyboard default IME (`org.liskovsoft.androidtv.rukeyboard`), Accessibility services (`VoiceKeyService` / `ProjectivyAccessibilityService`), and active Home / DreamService bindings:
+```cmd
+adb push scripts\on_device_boot_init.sh /data/local/tmp/on_device_boot_init.sh
+adb shell sh /data/local/tmp/on_device_boot_init.sh
+```
+
+#### 6. Privileged Bluetooth Reflection Bonding (`scripts/bt_shizuku_bond.sh` / `scripts/PairHelper.java`)
+Forces A2DP sink connection policy (`100`) and triggers bond creation via `cmd bluetooth_manager` and optional `app_process` reflection (`scripts/PairHelper.java`) to bypass carrier audio peripheral whitelisting:
+```cmd
+adb push scripts\bt_shizuku_bond.sh /data/local/tmp/
+adb shell sh /data/local/tmp/bt_shizuku_bond.sh 21:39:77:62:C0:FC
+```
 
 ---
 
 ## 🎛 The Interactive Operator Console (`run.bat`)
 
-For daily operations, double-click `run.bat` to launch the menu-driven operator interface:
+For daily operations, double-click `run.bat` to launch the 22-action menu-driven operator interface:
 
 ```
 ===============================================================================
@@ -436,16 +458,18 @@ For daily operations, double-click `run.bat` to launch the menu-driven operator 
  [8] Apply Volatile Hardware Codec & SurfaceFlinger Properties (boot_tuning.ps1)
  [9] Deploy Autonomous On-Device Boot Script (on_device_boot_init.sh)
  [10] Deploy Projectivy Launcher v4.73 Modernization Suite
- [11] Install Top 1% Android TV Power Suite (SmartTube, TV Bro, VLC, etc.)
- [12] Deploy TVFileBox Auto-Sync Daemon (sync_tvfilebox.sh)
- [13] Apply Bluetooth A2DP Audio / Soundbar Fix (bt_fix_aavante.sh)
- [14] Force Privileged Bluetooth Reflection Bond (bt_shizuku_bond.sh)
- [15] Run Comprehensive 4-Tier E2E Test Suite (run_e2e_tests.ps1)
- [16] Inspect Mobile Hotspot State & Connected Clients (check_hotspot.ps1)
- [17] Capture High-Res Screencap to Working Directory
- [18] Open Interactive Remote ADB Shell
- [19] Rollback Debloat (Restore All Factory System Packages)
- [20] Exit
+ [11] Build Custom Doraemon Anime Launcher APK (build_doraemon_launcher.ps1)
+ [12] Deploy Doraemon Launcher & Wallpapers (deploy_doraemon_ui.ps1)
+ [13] Install Top 1% Android TV Power Suite (SmartTube, TV Bro, VLC, etc.)
+ [14] Deploy TVFileBox Auto-Sync Daemon (sync_tvfilebox.sh)
+ [15] Apply Bluetooth A2DP Audio / Soundbar Fix (bt_fix_aavante.sh)
+ [16] Force Privileged Bluetooth Reflection Bond (bt_shizuku_bond.sh)
+ [17] Run Comprehensive 4-Tier E2E Test Suite (run_e2e_tests.ps1)
+ [18] Inspect Mobile Hotspot State & Connected Clients (check_hotspot.ps1)
+ [19] Capture High-Res Screencap to Working Directory
+ [20] Open Interactive Remote ADB Shell
+ [21] Rollback Debloat (Restore All Factory System Packages)
+ [22] Exit
 ===============================================================================
 ```
 

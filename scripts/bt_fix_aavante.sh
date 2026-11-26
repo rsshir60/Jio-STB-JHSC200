@@ -5,7 +5,7 @@
 # Method: Use BluetoothDatabase sqlite3 to directly set A2DP policy = 100
 # Then trigger a reconnect via UI
 
-TARGET_MAC="21:39:77:62:C0:FC"
+TARGET_MAC="${1:-21:39:77:62:C0:FC}"
 BT_DB="/data/misc/bluedroid/bt_config.conf"
 BT_DB2="/data/misc/bluedroid/bt_config.bak"
 SQLITE_BT="/data/misc/bluetooth/databases/bt_config.db"

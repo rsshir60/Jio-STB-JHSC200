@@ -242,11 +242,12 @@ powershell -ExecutionPolicy Bypass -File .\debloat_stb.ps1 -Target "192.168.137.
 
 ---
 
-### Stage 5: Projectivy Modernization & Hardware Key Interception
+### Stage 5: Dual Launcher Modernization & Hardware Key Interception
 
+#### Path A: Projectivy Launcher v4.73 (`scripts/configure_projectivy.ps1`)
 Execute the automated configuration engine:
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\configure_projectivy.ps1 -Device "192.168.137.28:5555"
+powershell -ExecutionPolicy Bypass -File .\scripts\configure_projectivy.ps1
 ```
 
 #### Technical Mechanics:
@@ -268,6 +269,14 @@ powershell -ExecutionPolicy Bypass -File .\scripts\configure_projectivy.ps1 -Dev
    pm disable-user --user 0 com.klevico.monet
    ```
 
+#### Path B: Custom Native Doraemon Anime Launcher (`launcher-src/`)
+Build from Java/XML source and deploy `com.jiostb.doraemonlauncher` with 1080p wallpapers (`assets/wallpapers/`), OLED `DoraemonDreamService` screensaver, and `VoiceKeyService` global Mic interception:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build_doraemon_launcher.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\deploy_doraemon_ui.ps1
+```
+*(Pass `-Rollback` to `deploy_doraemon_ui.ps1` to revert immediately to Projectivy Launcher.)*
+
 ---
 
 ### Stage 6: Top 1% Android TV Power Apps Deployment
@@ -277,17 +286,17 @@ powershell -ExecutionPolicy Bypass -File .\install_top_apps.ps1 -Target "192.168
 ```
 
 This installs:
-- `com.teamsmart.videomanager.tv` (SmartTube Stable 4K)
+- `org.smarttube.stable` (SmartTube Stable 4K)
 - `com.phlox.tvwebbrowser` (TV Bro Browser)
 - `org.videolan.vlc` (VLC Media Player)
 - `org.xbmc.kodi` (Kodi 21 Omega)
 - `com.stremio.one` (Stremio TV)
-- `com.virresh.matvt` (MATVT Virtual Mouse)
-- `com.willi4m.tvfilebox` (TVFileBox)
+- `io.github.virresh.matvt` (MATVT Virtual Mouse)
+- `com.example.tvfilebox` (TVFileBox)
 
 Post-install privilege grant:
 ```cmd
-adb shell appops set com.virresh.matvt SYSTEM_ALERT_WINDOW allow
+adb shell appops set io.github.virresh.matvt SYSTEM_ALERT_WINDOW allow
 ```
 
 ---
@@ -297,8 +306,9 @@ adb shell appops set com.virresh.matvt SYSTEM_ALERT_WINDOW allow
 Android normally relies on JIT compilation and profile-guided AOT (`speed-profile`). On low-power Cortex-A53 cores, this causes frame drops when launching applications. We force immediate Ahead-Of-Time compilation:
 
 ```cmd
+adb shell cmd package compile -m speed -f com.jiostb.doraemonlauncher
 adb shell cmd package compile -m speed -f com.spocky.projengmenu
-adb shell cmd package compile -m speed -f com.teamsmart.videomanager.tv
+adb shell cmd package compile -m speed -f org.smarttube.stable
 adb shell cmd package compile -m speed -f org.videolan.vlc
 adb shell cmd package compile -m speed -f in.startv.hotstar
 adb shell cmd package compile -m speed -f com.amazon.amazonvideo.livingroom

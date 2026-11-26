@@ -16,11 +16,26 @@
 
 [CmdletBinding()]
 param(
-    [string]$Device = "192.168.137.28:5555",
+    [string]$Device = "",
     [string]$ApkPath = "$PSScriptRoot\..\top_apps\ProjectivyLauncher-4.73.apk"
 )
 
 $ErrorActionPreference = "Stop"
+
+if (-not $Device) {
+    if ($env:STB_TARGET) {
+        $Device = $env:STB_TARGET
+    } else {
+        $devices = adb devices | Where-Object { $_ -match "\s+device$" } | ForEach-Object { ($_ -split "\s+")[0] }
+        if ($devices.Count -ge 1) {
+            $Device = $devices[0]
+            Write-Host "[*] Auto-detected active target: $Device" -ForegroundColor Cyan
+        } else {
+            $Device = "192.168.137.28:5555"
+            Write-Host "[*] Defaulting target to: $Device" -ForegroundColor Cyan
+        }
+    }
+}
 
 function Invoke-AdbShell {
     param([string]$Command)

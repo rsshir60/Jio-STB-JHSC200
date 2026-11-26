@@ -1,11 +1,11 @@
-<#
+﻿<#
 .SYNOPSIS
     Deploys com.jiostb.doraemonlauncher, Doraemon 1080p wallpapers, DreamService screensaver,
     and OS HOME binding to Jio STB JHSC200. Supports -Rollback to restore Projectivy Launcher.
 #>
 [CmdletBinding()]
 param(
-    [string]$Device = "192.168.137.206:5555",
+    [string]$Device = "",
     [switch]$Rollback
 )
 
@@ -14,6 +14,21 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $ApkPath = Join-Path $ProjectRoot "app\doraemon-launcher.apk"
 $WallDir = Join-Path $ProjectRoot "assets\wallpapers"
 $BootInitLocal = Join-Path $PSScriptRoot "on_device_boot_init.sh"
+
+if (-not $Device) {
+    if ($env:STB_TARGET) {
+        $Device = $env:STB_TARGET
+    } else {
+        $devices = adb devices | Where-Object { $_ -match "\s+device$" } | ForEach-Object { ($_ -split "\s+")[0] }
+        if ($devices.Count -ge 1) {
+            $Device = $devices[0]
+            Write-Host "[*] Auto-detected active target: $Device" -ForegroundColor Cyan
+        } else {
+            $Device = "192.168.137.28:5555"
+            Write-Host "[*] Defaulting target to: $Device" -ForegroundColor Cyan
+        }
+    }
+}
 
 Write-Host "[*] Checking ADB connection to $Device..."
 $state = adb -s $Device get-state 2>&1
@@ -34,7 +49,11 @@ if ($Rollback) {
     exit 0
 }
 
-if (-not (Test-Path $ApkPath)) { throw "APK missing at $ApkPath" }
+if (-not (Test-Path $ApkPath)) {
+    Write-Host "[*] APK missing at $ApkPath — building from launcher-src..." -ForegroundColor Yellow
+    & (Join-Path $PSScriptRoot "build_doraemon_launcher.ps1")
+    if (-not (Test-Path $ApkPath)) { throw "APK still missing at $ApkPath after build." }
+}
 
 Write-Host "[1/6] Installing doraemon-launcher.apk..."
 $res = (adb -s $Device install -r -g $ApkPath 2>&1) -join "`n"

@@ -4,12 +4,14 @@
 
 echo "[*] Initializing JHSC200 10.0 autonomous tuning..."
 
-# 1. Start Shizuku server locally if not running
-if ! pgrep -f shizuku_server > /dev/null; then
-    echo "[*] Starting Shizuku server..."
-    /data/local/tmp/shizuku &
-else
-    echo "[+] Shizuku server is running."
+# 1. Start Shizuku server locally if present and not running
+if [ -x /data/local/tmp/shizuku ]; then
+    if ! pgrep -f shizuku_server > /dev/null 2>&1; then
+        echo "[*] Starting Shizuku server..."
+        nohup /data/local/tmp/shizuku >/dev/null 2>&1 &
+    else
+        echo "[+] Shizuku server is running."
+    fi
 fi
 
 # 2. Hardware Decoder overrides
@@ -43,21 +45,28 @@ settings put global encoded_surround_output_enabled_formats "1,2,5,6,7,8,10,14"
 settings put global hdmi_control_auto_device_off_enabled 1
 settings put global match_content_frame_rate 2
 
-# Force LeanKeyboard default IME
-settings put secure default_input_method org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService
-settings put secure enabled_input_methods org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService
-ime enable org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService 2>/dev/null
-ime set org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService 2>/dev/null
+# Force LeanKeyboard default IME when installed
+if pm list packages org.liskovsoft.androidtv.rukeyboard 2>/dev/null | grep -q "rukeyboard"; then
+    settings put secure default_input_method org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService
+    settings put secure enabled_input_methods org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService
+    ime enable org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService 2>/dev/null
+    ime set org.liskovsoft.androidtv.rukeyboard/com.liskovsoft.leankeyboard.ime.LeanbackImeService 2>/dev/null
+fi
 
 # 7. Service Keep-Alives & Accessibility
 am startservice -n com.android.app.jio.voiceassist/.jiohome.JioHomeMobileRemoteService 2>/dev/null
 am startservice -n com.android.app.jio.voiceassist/.voice.VoiceService.VoiceServiceWrapper 2>/dev/null
 
-SVCS="com.iwedia.ledmanager/com.iwedia.ledmanager.KeyEventMonitorService:com.jiostb.doraemonlauncher/com.jiostb.doraemonlauncher.VoiceKeyService:io.github.virresh.matvt/.services.MouseEventService"
+if pm list packages com.jiostb.doraemonlauncher 2>/dev/null | grep -q "doraemonlauncher"; then
+    SVCS="com.iwedia.ledmanager/com.iwedia.ledmanager.KeyEventMonitorService:com.jiostb.doraemonlauncher/com.jiostb.doraemonlauncher.VoiceKeyService:io.github.virresh.matvt/.services.MouseEventService"
+    cmd package set-home-activity com.jiostb.doraemonlauncher/.MainActivity 2>/dev/null
+    settings put secure screensaver_components "com.jiostb.doraemonlauncher/.DoraemonDreamService"
+else
+    SVCS="com.iwedia.ledmanager/com.iwedia.ledmanager.KeyEventMonitorService:com.spocky.projengmenu/com.spocky.projengmenu.services.ProjectivyAccessibilityService:io.github.virresh.matvt/.services.MouseEventService"
+    cmd package set-home-activity com.spocky.projengmenu/.ui.home.MainActivity 2>/dev/null
+fi
 settings put secure enabled_accessibility_services "$SVCS"
 settings put secure accessibility_enabled 1
-cmd package set-home-activity com.jiostb.doraemonlauncher/.MainActivity 2>/dev/null
-settings put secure screensaver_components "com.jiostb.doraemonlauncher/.DoraemonDreamService"
 
 # 8. Clean up idle carrier RAM hogs
 am force-stop com.jio.media.jiotvplus 2>/dev/null

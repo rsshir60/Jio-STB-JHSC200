@@ -108,17 +108,21 @@ Write-Host "  [+] ActivityManager cache bounds & storage cache trimmed" -Foregro
 
 Write-Host "`n[*] Step 4: ART Ahead-Of-Time (AOT) Machine Compilation..." -ForegroundColor Yellow
 $aotApps = @(
+    "com.jiostb.doraemonlauncher",
     "com.spocky.projengmenu",
     "com.klevico.monet",
     "in.startv.hotstar",
     "com.amazon.amazonvideo.livingroom",
     "com.netflix.ninja",
-    "com.teamsmart.videomanager.tv",
+    "org.smarttube.stable",
     "org.videolan.vlc"
 )
+$installedList = (adb -s $Target shell "pm list packages" 2>&1) -join "`n"
 foreach ($app in $aotApps) {
-    Write-Host "  [*] Pre-compiling $app to native speed profile..." -ForegroundColor Cyan
-    adb -s $Target shell "cmd package compile -m speed -f $app"
+    if ($installedList -match [regex]::Escape("package:$app")) {
+        Write-Host "  [*] Pre-compiling $app to native speed profile..." -ForegroundColor Cyan
+        adb -s $Target shell "cmd package compile -m speed -f $app" | Out-Null
+    }
 }
 
 Write-Host "`n==========================================================" -ForegroundColor Green

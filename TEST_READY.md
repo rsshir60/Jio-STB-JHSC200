@@ -3,7 +3,7 @@
 ## Executive Summary
 This document provides the authoritative specification, architecture, execution instructions, and test coverage mapping for the comprehensive 4-tier opaque-box E2E test suite developed for the Reliance Jio Set-Top Box (JHSC200) Projectivy Launcher Modernization project.
 
-The test suite is implemented in PowerShell at `c:\Users\SUPRIYA\Desktop\jiostb\scripts\run_e2e_tests.ps1` and runs non-destructively against the physical STB over network ADB at `192.168.137.28:5555`.
+The test suite is implemented in PowerShell at `scripts/run_e2e_tests.ps1` and runs non-destructively against the physical STB over network ADB (auto-detected or `-Device "192.168.137.28:5555"`).
 
 ---
 
@@ -19,9 +19,9 @@ The test suite is implemented in PowerShell at `c:\Users\SUPRIYA\Desktop\jiostb\
 ---
 
 ## Test Architecture & Code Layout
-- **Test Runner Script**: `c:\Users\SUPRIYA\Desktop\jiostb\scripts\run_e2e_tests.ps1`
-- **Verification Artifact**: `c:\Users\SUPRIYA\Desktop\jiostb\projectivy_homescreen.png` (1080p UI screencap)
-- **Binary Source**: `c:\Users\SUPRIYA\Desktop\jiostb\top_apps\ProjectivyLauncher-4.73.apk`
+- **Test Runner Script**: `scripts/run_e2e_tests.ps1`
+- **Verification Artifact**: `./projectivy_homescreen.png` (1080p UI screencap)
+- **Binary Source**: `top_apps/ProjectivyLauncher-4.73.apk`
 - **Test Execution Framework**: Native PowerShell 5.1 / 7+ with ADB bridge automation
 - **Exit Code Convention**:
   - `0`: All test assertions passed successfully.
@@ -112,13 +112,13 @@ powershell -ExecutionPolicy Bypass -File scripts\run_e2e_tests.ps1 -Tier Tier4
 
 ### 3. Custom Target Device or Output Directory
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\run_e2e_tests.ps1 -Device "192.168.137.28:5555" -OutputDir "c:\Users\SUPRIYA\Desktop\jiostb" -VerboseOutput
+powershell -ExecutionPolicy Bypass -File scripts\run_e2e_tests.ps1 -Device "192.168.137.28:5555" -OutputDir "." -VerboseOutput
 ```
 
 ---
 
 ## Verification Artifacts
-- **Screenshot Artifact**: `c:\Users\SUPRIYA\Desktop\jiostb\projectivy_homescreen.png`
+- **Screenshot Artifact**: `./projectivy_homescreen.png`
   - Dimensions: 1920 x 1080
   - Format: PNG (Magic: `89 50 4E 47 0D 0A 1A 0A`)
   - Verification: Confirms visual layout, dynamic wallpaper backdrop, Leanback app cards, and status bar.
